@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Sidebar } from "../_components/Sidebar";
 import { Header } from "../_components/Header";
 import { useRouter } from "next/navigation";
-import { useUserStore } from "@/stores/userUserStore";
+import { useUserStore } from "@/stores/useUserStore";
 import { useModalStore } from "@/stores/useModalStore";
 import { styles } from "../../../public/css/mainlayout";
 
