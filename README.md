@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 社員管理システム（実技演習）
 
-## Getting Started
+React 研修の実技演習で使うサンプルプロジェクトです。
 
-First, run the development server:
+## 起動方法
+
+ターミナルを 2 つ開き、それぞれで以下を実行します。
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install          # 最初の 1 回だけ
+npm run mock         # モック API（json-server）を http://localhost:3001 で起動
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run dev          # 画面を http://localhost:3000 で起動
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ログイン用のユーザー
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| ユーザーID | パスワード |
+|---|---|
+| user01 | password01 |
 
-## Learn More
+## API（json-server）
 
-To learn more about Next.js, take a look at the following resources:
+データは src/mocks/db.json に保存されます。登録・更新・削除をすると、このファイルの内容が書き換わります。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| 処理 | メソッド | URL |
+|---|---|---|
+| ログイン認証 | GET | http://localhost:3001/accounts?userId={ユーザーID}&passwd={パスワード} |
+| 社員情報検索 | GET | http://localhost:3001/users?dept={部署}&section={課}&username_like={名前}&email_like={メール} |
+| 社員情報取得 | GET | http://localhost:3001/users/{id} |
+| 社員情報登録 | POST | http://localhost:3001/users |
+| 社員情報更新 | PATCH | http://localhost:3001/users/{id} |
+| 社員情報削除 | DELETE | http://localhost:3001/users/{id} |

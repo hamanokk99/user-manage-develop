@@ -1,0 +1,35 @@
+{
+  "accounts": [
+    {
+      "id": 1,
+      "userId": "user01",
+      "passwd": "password01",
+      "dept": "技術部",
+      "section": "開発1課",
+      "username": "山田太郎"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "dept": "技術部",
+      "section": "開発1課",
+      "username": "鈴木一郎",
+      "email": "ichiro@test.com"
+    },
+    {
+      "id": 2,
+      "dept": "営業部",
+      "section": "営業2課",
+      "username": "鈴木二郎",
+      "email": "jiro@test.com"
+    },
+    {
+      "id": 3,
+      "dept": "管理部",
+      "section": "管理課",
+      "username": "佐藤花子",
+      "email": "hanako@test.com"
+    }
+  ]
+}

@@ -1,86 +1,64 @@
-"use client"
-import { useState, useEffect } from "react";
+"use client";
+import { useState } from "react";
 import {
-  Table,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableContainer,
-  Paper,
-  IconButton,
+  Alert,
   Button,
   Dialog,
+  IconButton,
+  Paper,
   Snackbar,
-  Alert,
-  AlertTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
 } from "@mui/material";
-import { useRouter } from "next/navigation";
-import { css } from "@emotion/react";
-import { UserInfo } from "@/types/userType";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import CloseIcon from "@mui/icons-material/Close";
+import { UserInfo } from "@/app/_types/userType";
 
-const styles = {
-  Header: css`
-    background-color: #3f51b5;
-  `,
-  HeaderText: css`
-    color: #fff;
-  `,
+// 一覧の見出しのスタイル
+const headerStyle = { background: "#3f51b5", color: "#FFF" };
+
+type Props = {
+  users: UserInfo[];
 };
 
-// Props定義
-interface PropsType {
-  users: UserInfo[];
-}
-
-export const SearchResult = (props: PropsType) => {
-  const router = useRouter();
-
-  // 検索結果一覧
-  const [results, setResults] = useState<UserInfo[]>([]);
-  // 削除確認ダイアログ開閉状態管理
+export const SearchResult = ({ users }: Props) => {
+  // 削除確認ダイアログの開閉状態
   const [open, setOpen] = useState<boolean>(false);
-  // 削除完了アラート開閉状態管理
+  // 削除完了メッセージの開閉状態
   const [openResult, setOpenResult] = useState<boolean>(false);
-  // 削除対象ユーザーID
-  const [deleteId, setDeleteId] = useState<string>("");
+  // 削除するユーザーのID
+  const [deleteId, setDeleteId] = useState<number>();
 
   // TODO: 削除API定義
 
-  useEffect(() => {
-    setResults(props.users);
-  },[props])
-
   return (
     <>
-      <TableContainer component={Paper} sx={{ width: "650px" }}>
-        <Table sx={{ minWidth: "650px" }}>
-          <TableHead sx={styles.Header}>
+      <TableContainer component={Paper} sx={{ width: "700px" }}>
+        <Table>
+          <TableHead>
             <TableRow>
-              <TableCell sx={styles.HeaderText}>部署</TableCell>
-              <TableCell sx={styles.HeaderText}>課</TableCell>
-              <TableCell sx={styles.HeaderText}>名前</TableCell>
-              <TableCell sx={styles.HeaderText}>メール</TableCell>
-              <TableCell sx={styles.HeaderText}>編集</TableCell>
-              <TableCell sx={styles.HeaderText}>削除</TableCell>
+              <TableCell sx={headerStyle}>部署</TableCell>
+              <TableCell sx={headerStyle}>課</TableCell>
+              <TableCell sx={headerStyle}>名前</TableCell>
+              <TableCell sx={headerStyle}>メール</TableCell>
+              <TableCell sx={headerStyle}>編集</TableCell>
+              <TableCell sx={headerStyle}>削除</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {results?.map((row) => (
-              <TableRow key={row.username}>
-                <TableCell>
-                  {row.dept}
-                </TableCell>
-                <TableCell>
-                  {row.section}
-                </TableCell>
-                <TableCell>{row.username}</TableCell>
-                <TableCell>{row.email}</TableCell>
+            {users.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell>{user.dept}</TableCell>
+                <TableCell>{user.section}</TableCell>
+                <TableCell>{user.username}</TableCell>
+                <TableCell>{user.email}</TableCell>
                 <TableCell>
                   <IconButton
+                    aria-label="編集"
                     onClick={() => {
                       // TODO: 編集画面への遷移
                     }}
@@ -90,9 +68,10 @@ export const SearchResult = (props: PropsType) => {
                 </TableCell>
                 <TableCell>
                   <IconButton
+                    aria-label="削除"
                     onClick={() => {
-                      // TODO: 削除確認ダイアログ呼び出し
-                      // TODO: 削除対象ユーザーIDセット
+                      // TODO: 削除対象ユーザーIDのセット
+                      // TODO: 削除確認ダイアログを開く
                     }}
                   >
                     <DeleteIcon />
@@ -103,6 +82,8 @@ export const SearchResult = (props: PropsType) => {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* 削除確認ダイアログ */}
       <Dialog open={open} onClose={() => setOpen(false)}>
         <div style={{ margin: "25px" }}>削除してもよろしいですか？</div>
         <Button
@@ -110,28 +91,23 @@ export const SearchResult = (props: PropsType) => {
           size="small"
           sx={{ margin: "0 25px 25px 25px" }}
           onClick={() => {
-            // TODO: 削除処理実行
+            // TODO: 削除API呼び出し
           }}
         >
           OK
         </Button>
       </Dialog>
-      {openResult && (
-        <Snackbar open onClose={() => setOpenResult(false)}>
-          <Alert
-            severity="success"
-            action={
-              <IconButton color="inherit" size="small">
-                <CloseIcon fontSize="inherit" />
-              </IconButton>
-            }
-            onClick={() => setOpenResult(false)}
-          >
-            <AlertTitle>success</AlertTitle>
-            <div>削除が完了しました</div>
-          </Alert>
-        </Snackbar>
-      )}
+
+      {/* 削除完了メッセージ */}
+      <Snackbar
+        open={openResult}
+        autoHideDuration={3000}
+        onClose={() => setOpenResult(false)}
+      >
+        <Alert severity="success" onClose={() => setOpenResult(false)}>
+          削除が完了しました
+        </Alert>
+      </Snackbar>
     </>
   );
 };

@@ -1,5 +1,4 @@
-"use client"
-export default function TopPage() {
+export default function HomePage() {
   return (
     <>
       <h2>お知らせ</h2>
@@ -8,4 +7,4 @@ export default function TopPage() {
       </ul>
     </>
   );
-};
+}

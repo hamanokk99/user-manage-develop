@@ -1,80 +1,66 @@
-"use client"
+"use client";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { FormContainer, TextFieldElement } from "react-hook-form-mui";
-import { useMutation } from '@tanstack/react-query';
-import { zodResolver } from "@hookform/resolvers/zod/dist/zod.js";
-import { Stack, Box, Button, FormHelperText } from "@mui/material";
-import { UserInfo } from "@/types/userType";
-import { schema } from "@/schema/login.schema";
-import { styles } from "../../../public/css/common";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { Box, Button, FormHelperText, Stack } from "@mui/material";
+import { FormTextField } from "@/app/_components/FormTextField";
+import { schema } from "@/app/_schemas/login.schema";
+import { LoginUser } from "@/app/_types/userType";
+import { buttonStyle, loginStyle } from "@/app/_styles/form";
+
+type FormValues = z.infer<typeof schema>;
 
 /**
  * ログイン画面
  */
 export default function LoginPage() {
-
-  // Form定義
-  type FormValues = z.infer<typeof schema>;
-  const formContext = useForm<FormValues>({
+  // フォーム定義
+  const methods = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { userId: "", passwd: "" },
   });
 
   // ログインAPI定義
   const mutation = useMutation({
-    mutationFn: async (data: FormValues): Promise<UserInfo> => {
-
-      const res = await fetch(
-        "/authenticate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-      });
-      return res.json();
+    mutationFn: async (data: FormValues): Promise<LoginUser> => {
+      const params = new URLSearchParams(data);
+      const res = await fetch(`http://localhost:3001/accounts?${params}`);
+      const users: LoginUser[] = await res.json();
+      // 一致するユーザーがいなければ認証エラー
+      if (users.length === 0) {
+        throw new Error("ユーザーIDまたはパスワードが違います");
+      }
+      return users[0];
     },
-    onSuccess: (data: UserInfo) => {
+    onSuccess: (data) => {
+      console.log(data);
       // TODO: ユーザー情報の保存
       // TODO: トップ画面への遷移
     },
-    onError: (error) => {
-      console.log(JSON.stringify(error));
-    }
   });
 
   // ログインボタン押下
   const onSubmit = (data: FormValues) => {
-    mutation.mutate({
-        userId: data.userId,
-        passwd: data.passwd
-    })
+    mutation.mutate(data);
   };
 
   return (
-    <FormContainer formContext={formContext} onSuccess={onSubmit}>
-      <Box sx={styles.Container}>
-        <Stack spacing={1} sx={{ width: "200px" }}>
-          <TextFieldElement
-            size="small"
-            name="userId"
-            label="ユーザーID"
-          />
-          <TextFieldElement
-            size="small"
-            name="passwd"
-            label="パスワード"
-            type="password"
-          />
-          <Button variant="contained" type="submit" sx={styles.ButtonBase}>
-            ログイン
-          </Button>
-          {mutation.isError && (
-            <div>
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(onSubmit)}>
+        <Box sx={loginStyle}>
+          <Stack spacing={2} sx={buttonStyle}>
+            <FormTextField name="userId" label="ユーザーID" />
+            <FormTextField name="passwd" label="パスワード" type="password" />
+            <Button variant="contained" type="submit">
+              ログイン
+            </Button>
+            {mutation.isError && (
               <FormHelperText error>{mutation.error.message}</FormHelperText>
-            </div>
-          )}
-        </Stack>
-      </Box>
-    </FormContainer>
+            )}
+          </Stack>
+        </Box>
+      </form>
+    </FormProvider>
   );
-};
+}
